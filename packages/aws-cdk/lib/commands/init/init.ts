@@ -479,6 +479,9 @@ export class InitTemplate {
             const fileProcessingPromises = fileNames.map(async (fileName) => {
               const fullPath = path.join(targetDirectory, fileName);
               const template = await fs.readFile(fullPath, { encoding: 'utf-8' });
+              // make sure the file has write permission
+              const stat = await fs.stat(fullPath);
+              await fs.chmod(fullPath, stat.mode | 0o200);
               await fs.writeFile(fullPath, expandPlaceholders(template, language, projectInfo, packageManager));
             });
             /* eslint-disable-next-line @cdklabs/promiseall-no-unbounded-parallelism */ // Processing a small, known set of template files
